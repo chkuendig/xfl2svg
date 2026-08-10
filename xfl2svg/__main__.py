@@ -80,6 +80,11 @@ def parse_args():
         "--ignore-text", action="store_true",
         help="Silently skip text elements (DOMStaticText, DOMDynamicText)"
     )
+    other_args.add_argument(
+        "--extract-bitmaps", action="store_true",
+        help="Extract embedded bin/*.dat bitmaps to the output directory as "
+             "PNGs and exit (recovers pasted reference art such as mockups)"
+    )
 
     debug_args = parser.add_argument_group(title="Debug arguments")
     debug_args.add_argument(
@@ -142,6 +147,18 @@ def main():
         for name in symbol_names:
             print(" ", name)
     if args.print_scenes or args.print_symbols:
+        return
+
+    # Extract embedded bitmaps
+    if args.extract_bitmaps:
+        from xfl2svg.bitmaps import extract_bitmaps
+
+        if not hasattr(xfl_reader.xfl, "zip"):
+            die("--extract-bitmaps requires a zipped .fla (not a directory)")
+        count = extract_bitmaps(
+            xfl_reader.xfl.zip, args.output_dir, sanitize_filename
+        )
+        print(f"{count} bitmap(s) extracted")
         return
 
     # Get SVG dimensions
